@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — VISITE TAGHAZOUT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-mark">🌊</div>
+      <h1>VISITE TAGHAZOUT</h1>
+      <p>Admin Dashboard</p>
+    </div>
+    <div class="login-badge">🔒 Restricted Access</div>
+    <div class="login-err" id="loginErr" style="display:none">Incorrect email or password.</div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="admin@example.com" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" id="loginBtn" onclick="doLogin()">Sign In →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- Delete modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal-box">
+      <h3>Delete Product</h3>
+      <p>Are you sure you want to permanently delete <strong id="deleteProductName"></strong>? This action cannot be undone.</p>
+      <div class="modal-btns">
+        <button class="btn-del-confirm" onclick="confirmDelete()">Yes, Delete</button>
+        <button class="btn-del-cancel" onclick="closeDeleteModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h2>VISITE TAGHAZOUT</h2>
+      <span>Admin Panel</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item active" onclick="showPanel('dashboard', this)">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <div class="nav-section-label">Catalogue</div>
+      <button class="nav-item" onclick="showPanel('products', this)">
+        <span class="icon">👕</span> All Products
+      </button>
+      <button class="nav-item" onclick="showPanel('addproduct', this)">
+        <span class="icon">➕</span> Add Product
+      </button>
+      <div class="nav-section-label">System</div>
+      <button class="nav-item" onclick="showPanel('settings', this)">
+        <span class="icon">⚙️</span> Settings & API
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar">A</div>
+        <div class="user-info">
+          <div class="name">Admin</div>
+          <div class="role">Store Manager</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger-top" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-breadcrumb">VISITE TAGHAZOUT / Admin</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status-dot"></span>
+      <span class="status-label">Store Online</span>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- DASHBOARD PANEL -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stats-row" id="statsRow"></div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Products</h3>
+            <span onclick="showPanel('products', document.querySelector('[onclick*=products]'))" style="cursor:pointer;color:var(--sunset)">View all →</span>
+          </div>
+          <div class="card-body" id="dashRecentList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>By Category</h3></div>
+          <div class="card-body" id="dashCats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL PRODUCTS PANEL -->
+    <div class="panel" id="panel-products">
+      <div class="table-actions">
+        <input class="search-input" type="text" placeholder="Search products…" oninput="filterTable(this.value)" id="productSearch">
+        <button class="btn-add-product" onclick="showPanel('addproduct', document.querySelector('[onclick*=addproduct]'))">
+          <span>+</span> Add Product
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Category</th>
+              <th>Badge</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyTable" style="display:none">
+          <div class="empty-icon">📦</div>
+          <div>No products found.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD / EDIT PRODUCT PANEL -->
+    <div class="panel" id="panel-addproduct">
+      <div class="form-grid">
+        <div>
+          <div class="form-card">
+            <div class="form-section-title" id="formTitle">Add New Product</div>
+            <div class="form-body">
+              <input type="hidden" id="editId">
+              <div class="form-field">
+                <label>Product Name *</label>
+                <input type="text" id="fName" placeholder="e.g. Azoul Hoodie – White">
+              </div>
+              <div class="form-field">
+                <label>Price (MAD) *</label>
+                <input type="number" id="fPrice" placeholder="300" min="0">
+              </div>
+              <div class="form-field">
+                <label>Category</label>
+                <select id="fCat">
+                  <option value="hoodie">Hoodie</option>
+                  <option value="tshirt">T-Shirt</option>
+                  <option value="accessory">Accessory</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Badge (optional)</label>
+                <input type="text" id="fBadge" placeholder="NEW / BEST SELLER / LIMITED">
+              </div>
+              <div class="form-field">
+                <label>Description</label>
+                <textarea id="fDesc" placeholder="Describe the product — material, fit, style…"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="featured-toggle-label">
+                  <span>Featured on Homepage</span>
+                  <span class="featured-toggle-hint">Show this product in the Featured section on the homepage</span>
+                </label>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="fFeatured" onchange="updateFeaturedLabel(this.checked)">
+                  <span class="toggle-track">
+                    <span class="toggle-thumb"></span>
+                  </span>
+                  <span class="toggle-text" id="fFeaturedText">Not featured</span>
+                </label>
+              </div>
+              <div class="form-field">
+                <label>Available Sizes</label>
+                <div class="size-check-group">
+                  <label class="size-check"><input type="checkbox" value="S" id="sz-S"> S</label>
+                  <label class="size-check"><input type="checkbox" value="M" id="sz-M"> M</label>
+                  <label class="size-check"><input type="checkbox" value="L" id="sz-L" checked> L</label>
+                  <label class="size-check"><input type="checkbox" value="XL" id="sz-XL"> XL</label>
+                  <label class="size-check"><input type="checkbox" value="XXL" id="sz-XXL"> XXL</label>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn-save" onclick="saveProduct()">Save Product</button>
+              <button class="btn-cancel2" onclick="cancelEdit()">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="form-card">
+            <div class="form-section-title">Product Images <span style="font-size:0.6rem;opacity:0.4;font-weight:400">(up to 5)</span></div>
+            <div class="form-body">
+              <div class="gallery-upload-grid" id="galleryGrid"></div>
+              <button class="btn-add-img" id="addImgBtn" onclick="document.getElementById('fImageMulti').click()">
+                + Add Image
+              </button>
+              <input type="file" accept="image/*" id="fImageMulti" style="display:none" onchange="handleMultiImageUpload(this)">
+              <p style="font-size:0.6rem;color:var(--sand-dim);margin-top:10px">First image = main product image. Max 5MB each.</p>
+            </div>
+          </div>
+          <div class="form-card" style="margin-top:16px">
+            <div class="form-section-title">Color Variants</div>
+            <div class="form-body">
+              <p style="font-size:0.7rem;color:var(--sand-dim);margin-bottom:12px">Tag available colors for this product:</p>
+              <div class="color-swatches" id="colorSwatches">
+                <div class="swatch" style="background:#F2E8D9" title="White/Sand" onclick="toggleSwatch(this,'sand')"></div>
+                <div class="swatch" style="background:#2D4A2D" title="Forest Green" onclick="toggleSwatch(this,'forest')"></div>
+                <div class="swatch" style="background:#1A1A2E" title="Navy" onclick="toggleSwatch(this,'navy')"></div>
+                <div class="swatch" style="background:#E8724A" title="Sunset" onclick="toggleSwatch(this,'sunset')"></div>
+                <div class="swatch" style="background:#6BAEB5" title="Ocean" onclick="toggleSwatch(this,'ocean')"></div>
+                <div class="swatch" style="background:#3C2415" title="Brown" onclick="toggleSwatch(this,'brown')"></div>
+                <div class="swatch" style="background:#1A1008" title="Black" onclick="toggleSwatch(this,'black')"></div>
+              </div>
+              <p style="font-size:0.6rem;color:var(--sand-dim);margin-top:10px" id="selectedColors">No colors selected</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div class="panel" id="panel-settings">
+      <div class="instruction-box">
+        <h4>🔗 How to connect this Admin Panel to your Store</h4>
+        <p>
+          This admin panel saves all product data to Firebase Realtime Database.
+          Your store website reads from the same database in real-time — changes appear instantly across all devices.<br><br>
+          Both <code>index.html</code> and <code>admin.html</code> share the same Firebase project, so products sync automatically.
+        </p>
+      </div>
+      <div class="settings-grid">
+        <div class="form-card">
+          <div class="form-section-title">Store Connection</div>
+          <div class="form-body">
+            <div class="settings-row">
+              <div><h4>Store Sync</h4><p>Auto-sync products to store on save</p></div>
+              <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="settings-row">
+              <div><h4>Live Preview</h4><p>Show unpublished drafts in store</p></div>
+              <button class="toggle" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="settings-row">
+              <div><h4>Sold Out Tags</h4><p>Mark products as sold out automatically</p></div>
+              <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div style="margin-top:20px">
+              <p style="font-size:0.6rem;color:var(--sand-dim);margin-bottom:8px;letter-spacing:0.2em;text-transform:uppercase">Firebase Database Path</p>
+              <div class="api-key-display">
+                <code>products/</code>
+                <button class="btn-copy" onclick="copyKey()">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Admin Credentials</div>
+          <div class="form-body">
+            <p style="font-size:0.72rem;line-height:1.9;color:var(--sand-dim)">
+              Authentication is managed by <strong>Firebase Authentication</strong>.<br>
+              To change your email or password, go to:<br>
+              <strong>Firebase Console → Authentication → Users</strong>
+            </p>
+            <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer"
+               style="display:inline-block;margin-top:12px;padding:10px 20px;background:var(--ocean);color:#fff;font-family:var(--mono);font-size:0.65rem;letter-spacing:0.15em;text-decoration:none;border-radius:4px">
+              Open Firebase Console ↗
+            </a>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Firebase Integration</div>
+          <div class="form-body">
+            <p style="font-size:0.7rem;color:var(--sand-dim);margin-bottom:16px;line-height:1.8">
+              Firebase config is managed in <code>src/firebase.js</code>. Replace the config values there to point to your own Firebase project.
+            </p>
+            <pre style="background:var(--surface2);padding:16px;border-radius:4px;font-size:0.65rem;color:var(--ocean);overflow-x:auto;line-height:1.7"><code>// src/firebase.js
+import { initializeApp } from 'firebase/app'
+import { getDatabase } from 'firebase/database'
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  databaseURL: "YOUR_DB_URL",
+  projectId: "YOUR_PROJECT_ID",
+  // ...
+}
+
+const app = initializeApp(firebaseConfig)
+export const db = getDatabase(app)</code></pre>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Data Management</div>
+          <div class="form-body">
+            <div class="settings-row">
+              <div><h4>Export Products</h4><p>Download products as JSON file</p></div>
+              <button class="btn-copy" onclick="exportData()">Export JSON</button>
+            </div>
+            <div class="settings-row">
+              <div><h4>Import Products</h4><p>Upload a JSON file to restore</p></div>
+              <label style="cursor:pointer">
+                <input type="file" accept=".json" style="display:none" onchange="importData(this)">
+                <span class="btn-copy">Import JSON</span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <div><h4>Clear All Products</h4><p style="color:var(--red)">Permanently remove all products</p></div>
+              <button class="btn-copy" style="color:var(--red);border-color:rgba(224,82,82,0.3)" onclick="clearAll()">Clear All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script type="module" src="/src/admin.js"></script>
+</body>
+</html>

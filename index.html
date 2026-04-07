@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>VISITE TAGHAZOUT – Be Bold. Be You.</title>
+
+<!-- PWA -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1A1008">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VT Store">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+
+<!-- SEO / Social -->
+<meta name="description" content="Be Bold. Be You. — Taghazout surf culture streetwear from Morocco.">
+<meta property="og:title" content="VISITE TAGHAZOUT">
+<meta property="og:description" content="Taghazout surf culture streetwear — Season 2025">
+<meta property="og:image" content="/icon-512.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script type="module" src="/src/i18n.js"></script>
+</head>
+<body>
+
+<div class="toast2" id="toast"></div>
+
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Place Order</h3>
+    <p>Fill in your details and we'll confirm via WhatsApp within 24 hours.</p>
+    <input type="text" placeholder="Your full name" id="orderName">
+    <input type="tel" placeholder="WhatsApp number (e.g. +212...)" id="orderPhone">
+    <input type="text" placeholder="Size (S / M / L / XL)" id="orderSize">
+    <input type="text" placeholder="City / Delivery address" id="orderCity">
+    <div class="modal-btns">
+      <button class="btn-confirm" onclick="confirmOrder()">Confirm Order →</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<nav id="mainNav">
+  <button class="nav-logo" onclick="showPage('home')">
+    <img src="/logo.png" alt="Visite Taghazout" class="nav-logo-img">
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a onclick="showPage('home')" data-i18n="nav_home">Home</a></li>
+    <li><a onclick="showPage('products')" data-i18n="nav_shop">Shop</a></li>
+    <li><a onclick="scrollToSection('about-section')" data-i18n="nav_story">Story</a></li>
+    <li><a onclick="scrollToSection('contact-section')" data-i18n="nav_contact">Contact</a></li>
+    <li class="nav-mobile-shop"><a onclick="showPage('products')" data-i18n="nav_shopnow">Shop Now →</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-cart-icon" id="navCartBtn" onclick="openCart()" aria-label="Open cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="nav-cart-badge" id="navCartBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-cart" onclick="showPage('products')">Shop Now →</button>
+    <div class="lang-switcher" aria-label="Language">
+      <button class="lang-btn active" data-lang="en" onclick="vtSetLang('en')">EN</button>
+      <span class="lang-sep">|</span>
+      <button class="lang-btn" data-lang="fr" onclick="vtSetLang('fr')">FR</button>
+      <span class="lang-sep">|</span>
+      <button class="lang-btn" data-lang="ar" onclick="vtSetLang('ar')">AR</button>
+    </div>
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleMenu()" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="nav-overlay" id="navOverlay" onclick="closeMenu()"></div>
+
+<!-- FLOATING CART BUTTON -->
+<button class="fab-cart" id="fabCartBtn" aria-label="Open cart">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+  <span class="fab-badge" id="fabCartBadge" style="display:none">0</span>
+</button>
+
+<!-- CART PANEL -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+
+  <!-- STEP 1: CART VIEW -->
+  <div id="cartStep1">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button class="cart-close" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-body" id="cartBody"></div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div class="cart-footer-bar">
+        <div class="cart-total-col">
+          <span class="cart-total-label">Total</span>
+          <span class="cart-total-amount" id="cartTotal">MAD 0.00</span>
+        </div>
+        <button class="btn-checkout" onclick="goToCheckout()">Next →</button>
+      </div>
+      <button class="btn-clear-cart" onclick="clearCart()">Clear Cart</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: CHECKOUT FORM -->
+  <div id="cartStep2" style="display:none; height:100%; flex-direction:column;">
+    <div class="checkout-header">
+      <button class="cart-back-btn" onclick="backToCart()">← Back</button>
+      <div class="checkout-header-title">
+        <span class="checkout-step-label">Step 2 of 2</span>
+        <h3>Delivery Info</h3>
+      </div>
+      <button class="cart-close" onclick="closeCart()">✕</button>
+    </div>
+    <div class="checkout-body">
+      <p class="checkout-subtitle">Fill in your details and we'll send your order via WhatsApp.</p>
+      <div class="checkout-form">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="co-name" placeholder="e.g. Youssef El Amrani" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="co-phone" placeholder="e.g. +212 6XX XXX XXX" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label>City *</label>
+          <input type="text" id="co-city" placeholder="e.g. Agadir" autocomplete="address-level2">
+        </div>
+        <div class="form-group">
+          <label>Address *</label>
+          <input type="text" id="co-address" placeholder="Street, neighbourhood…" autocomplete="street-address">
+        </div>
+        <div class="form-group">
+          <label>Note <span style="opacity:0.4">(optional)</span></label>
+          <textarea id="co-note" placeholder="Any special instructions…" rows="3"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="checkout-footer">
+      <button class="btn-send-order btn-send-mobile" onclick="sendOrderWhatsApp()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Send Order via WhatsApp
+      </button>
+      <div class="cart-footer-bar">
+        <div class="cart-total-col">
+          <span class="cart-total-label">Total</span>
+          <span class="cart-total-amount" id="checkoutTotal">MAD 0.00</span>
+        </div>
+        <button class="btn-send-order btn-send-desktop" onclick="sendOrderWhatsApp()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Send Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <video
+      class="hero-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      aria-hidden="true"
+    >
+      <source src="/hero-bg.mp4" type="video/mp4">
+    </video>
+    <div class="hero-video-overlay"></div>
+    <div class="hero-grain"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow" data-i18n="hero_eyebrow">● New Arrival — SS2025</p>
+      <h1 class="hero-title"><span data-i18n="hero_title1">BE BOLD.</span><br><span class="italic-span" data-i18n="hero_title2">Be You.</span></h1>
+      <p class="hero-sub" data-i18n="hero_sub">Best of the Best Hoodie — Taghazout Edition</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('products')" data-i18n="hero_cta1">Shop Now →</button>
+        <button class="btn-outline" onclick="scrollToSection('about-section')" data-i18n="hero_cta2">Our Story</button>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="brand-strip">
+    <div class="brand-strip-inner">
+      <span>VISITE TAGHAZOUT</span><span class="dot">✦</span><span>BE BOLD. BE YOU.</span><span class="dot">✦</span><span>SURF CULTURE MOROCCO</span><span class="dot">✦</span><span>أزول</span><span class="dot">✦</span><span>BEST OF THE BEST</span><span class="dot">✦</span>
+      <span>VISITE TAGHAZOUT</span><span class="dot">✦</span><span>BE BOLD. BE YOU.</span><span class="dot">✦</span><span>SURF CULTURE MOROCCO</span><span class="dot">✦</span><span>أزول</span><span class="dot">✦</span><span>BEST OF THE BEST</span><span class="dot">✦</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-header fade-in">
+      <span class="section-tag" data-i18n="feat_tag">● New Arrivals</span>
+      <h2 class="section-title" data-i18n="feat_title">Featured<br>Products</h2>
+    </div>
+    <div class="products-grid" id="home-products-grid"></div>
+  </section>
+
+  <section class="about-section" id="about-section">
+
+    <!-- ── Story Intro ── -->
+    <div class="story-intro fade-in">
+      <p class="about-text-tag" data-i18n="story_tag">● Our Story</p>
+      <h2 class="story-headline" data-i18n="story_h2">Born from the<br>waves of <em>Taghazout</em></h2>
+      <p class="story-lead" data-i18n="story_lead">A small fishing village on Morocco's Atlantic coast. A place where surfers, dreamers, and wanderers found something they couldn't name — only feel. This is where VISITE TAGHAZOUT was born.</p>
+    </div>
+
+    <!-- ── Chapter 1: Full-width hero image ── -->
+    <div class="story-full fade-in">
+      <div class="story-full-img-wrap story-full-portrait">
+        <img src="/story-sunset-surf.jpg" alt="Surfers walking the beach at golden hour" class="story-full-img">
+        <div class="story-full-caption">
+          <span class="story-caption-tag" data-i18n="ch1_tag">● The Light</span>
+          <p data-i18n="ch1_p">That last hour before the sun drops below the Atlantic. The whole world turns gold, and nothing else matters.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Chapter 2: Split — text left, image right ── -->
+    <div class="story-split fade-in">
+      <div class="story-split-text">
+        <span class="story-chapter-tag" data-i18n="ch2_tag">01 — The Ocean</span>
+        <h3 data-i18n="ch2_h3">Salt, Swell &amp; Soul</h3>
+        <p data-i18n="ch2_p1">The Atlantic doesn't give its waves freely. You earn them — paddling out before dawn, reading the horizon, learning to wait. Taghazout taught us patience. It taught us presence. Every piece we make carries that discipline: slow craft, honest materials, nothing wasted.</p>
+        <p data-i18n="ch2_p2">The ocean is our studio. The shoreline is our runway.</p>
+      </div>
+      <div class="story-split-img-wrap">
+        <img src="/story-surf-wave.webp" alt="Surfer riding a wave in Taghazout" class="story-split-img">
+      </div>
+    </div>
+
+    <!-- ── Chapter 3: Image grid — 3 photos ── -->
+    <div class="story-grid fade-in">
+      <div class="story-grid-item story-grid-tall">
+        <img src="/story-surfboards.jpg" alt="Surfboards stacked against the Taghazout sunset" loading="lazy">
+        <div class="story-grid-overlay">
+          <p data-i18n="grid1_p">Every board tells a story of someone chasing something real.</p>
+        </div>
+      </div>
+      <div class="story-grid-item">
+        <img src="/story-football.jpg" alt="Beach football at sunset in Taghazout" loading="lazy">
+        <div class="story-grid-overlay">
+          <p data-i18n="grid2_p">Football on the sand when the tide pulls back. Pure Taghazout.</p>
+        </div>
+      </div>
+      <div class="story-grid-item">
+        <img src="/story-skate.png" alt="Skateboarder at the Taghazout skate bowl" loading="lazy">
+        <div class="story-grid-overlay">
+          <p data-i18n="grid3_p">The bowl. The concrete wave. Another language, same spirit.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Chapter 4: Split — image left, text right ── -->
+    <div class="story-split story-split-reverse fade-in">
+      <div class="story-split-img-wrap">
+        <img src="/story-village.webp" alt="Taghazout village white and teal buildings" class="story-split-img">
+      </div>
+      <div class="story-split-text">
+        <span class="story-chapter-tag" data-i18n="ch4_tag">02 — The Village</span>
+        <h3 data-i18n="ch4_h3">White Walls &amp;<br>Teal Shutters</h3>
+        <p data-i18n="ch4_p1">Taghazout is not a resort. It's not a destination you book — it's one you discover. Narrow alleys, fishermen selling the morning catch, cats sleeping in doorways, the smell of argan and salt in the same breath.</p>
+        <p data-i18n="ch4_p2">We wear this place. Every stitch in our hoodies carries the colour of those shutters, the warmth of those walls, the texture of that life.</p>
+      </div>
+    </div>
+
+    <!-- ── Chapter 5: Full-width with text overlay ── -->
+    <div class="story-full fade-in">
+      <div class="story-full-img-wrap">
+        <img src="/story-surf-board-sign.webp" alt="Taghazout Bay surf board landmark at night" class="story-full-img story-full-dark">
+        <div class="story-full-caption story-caption-center">
+          <span class="story-caption-tag" data-i18n="ch5_tag">● The Landmark</span>
+          <h3 data-i18n="ch5_h3">Meet. Live. Enjoy.</h3>
+          <p data-i18n="ch5_p">Three words carved into the landmark that greets every arrival. Not a slogan — a promise Taghazout makes and keeps, every single day.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Stats & close ── -->
+    <div class="story-close fade-in">
+      <div class="about-stats">
+        <div><span class="stat-num">300</span><span class="stat-label" data-i18n="stat1_label">MAD / piece</span></div>
+        <div><span class="stat-num">100%</span><span class="stat-label" data-i18n="stat2_label">Morocco Made</span></div>
+        <div><span class="stat-num">∞</span><span class="stat-label" data-i18n="stat3_label">Good Vibes</span></div>
+      </div>
+      <p class="story-close-text" data-i18n="story_close">For the surfers. The skaters. The dreamers sleeping under Atlantic stars.<br>This is <strong>Visite Taghazout</strong>.</p>
+    </div>
+
+  </section>
+
+  <section class="contact-section" id="contact-section">
+    <div class="contact-inner fade-in">
+      <span class="section-tag" data-i18n="contact_tag">● Get In Touch</span>
+      <h2 data-i18n="contact_h2">Order Your<br>Piece Today</h2>
+      <p data-i18n="contact_p">Ready to join the Taghazout crew? Reach out on WhatsApp or follow us on Instagram for the latest drops.</p>
+      <div class="contact-btns">
+        <button class="btn-whatsapp" onclick="openWhatsApp()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <span data-i18n="contact_wa">Order on WhatsApp</span>
+        </button>
+        <button class="btn-instagram" onclick="window.open('https://www.instagram.com/visite.taghazoute','_blank')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          <span data-i18n="contact_ig">Follow on Instagram</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <button class="nav-logo" onclick="showPage('home')" style="background:none;border:none;cursor:pointer;padding:0">
+            <img src="/logo.png" alt="Visite Taghazout" style="height:64px;width:auto;display:block">
+          </button>
+          <p data-i18n="footer_tagline">Born from the waves and sunsets of Taghazout, Morocco.</p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer_nav">Navigate</h4>
+          <ul>
+            <li><button onclick="showPage('home')" data-i18n="nav_home">Home</button></li>
+            <li><button onclick="showPage('products')" data-i18n="nav_shop">Shop</button></li>
+            <li><button onclick="scrollToSection('about-section')" data-i18n="nav_story">Our Story</button></li>
+            <li><button onclick="scrollToSection('contact-section')" data-i18n="nav_contact">Contact</button></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer_connect">Connect</h4>
+          <ul>
+            <li><a href="https://instagram.com/visite.taghazoute" target="_blank">Instagram</a></li>
+            <li><button onclick="openWhatsApp()">WhatsApp</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p data-i18n="footer_copy">© 2025 VISITE TAGHAZOUT. All rights reserved.</p>
+        <p>أزول — Be Bold. Be You.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- PRODUCTS -->
+<div id="page-products" class="page">
+  <div class="page-header">
+    <span class="section-tag" data-i18n="shop_tag">● Available Now</span>
+    <h1 data-i18n="shop_title">The Collection</h1>
+    <p data-i18n="shop_sub">Taghazout Streetwear — Season 2025</p>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProducts(this,'all')" data-i18n="filter_all">All</button>
+    <button class="filter-btn" onclick="filterProducts(this,'hoodie')" data-i18n="filter_hoodie">Hoodies</button>
+    <button class="filter-btn" onclick="filterProducts(this,'tshirt')" data-i18n="filter_tshirt">T-Shirts</button>
+    <button class="filter-btn" onclick="filterProducts(this,'accessory')" data-i18n="filter_accessory">Accessories</button>
+  </div>
+  <div class="products-grid" id="products-grid-page"></div>
+  <div style="height:80px"></div>
+</div>
+
+<!-- DETAIL -->
+<div id="page-detail" class="page">
+  <div class="detail-page-wrap">
+    <div class="detail-inner" id="detail-content"></div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+
+</body>
